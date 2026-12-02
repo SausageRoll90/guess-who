@@ -37,7 +37,7 @@
   #roomCode { font-family:monospace; font-size:1.1rem; background:#000; border:1px solid var(--line); padding:.4em .8em; border-radius:4px; }
   #roomCode b { color:var(--gold); letter-spacing:.2em; }
 
-  #board { overflow:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:.6rem; align-content:start; grid-auto-rows:max-content; padding:.2rem; }
+  #board { overflow:auto; min-height:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:.6rem; align-content:center; justify-content:center; grid-auto-rows:max-content; padding:.2rem; }
   .k { position:relative; background:linear-gradient(#2a1a1d,#140d0f); border:2px solid var(--line); border-radius:6px; overflow:hidden; user-select:none; }
   .k img { width:100%; aspect-ratio:1; object-fit:cover; object-position:top; display:block; }
   .k .n { font-size:.72rem; text-align:center; padding:.3em .2em; background:#000c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -315,6 +315,7 @@ function render() {
     if (id === S.secret) d.classList.add('mine');
     return d;
   }));
+  fitBoard();
   const mine = $('mineCard');
   if (S.secret == null) { mine.className = 'big back'; mine.textContent = '?'; }
   else { mine.className = 'big'; mine.replaceChildren(card(S.secret)); }
@@ -337,6 +338,21 @@ function render() {
   if (S.phase === 'pick') status(S.locked ? 'Locked in. Waiting for opponent to choose…' : 'Choose your character, then lock in.' + (S.theyLocked ? ' (Opponent is ready)' : ''));
   else if (S.phase === 'play') status(S.guessing ? 'Click the character you want to guess.' : S.myTurn ? 'Your turn: ask a question, cross out characters, then end turn.' : "Opponent's turn…");
 }
+
+// Pick the column count that gives the biggest cards with no scrolling; the opponent board copies it.
+function fitBoard() {
+  const b = $('board'), n = S?.board.length; if (!n || !b.clientHeight) return;
+  const gap = 9.6, label = 26, W = b.clientWidth - 8, H = b.clientHeight - 8;
+  let best = { w: 0, c: 1 };
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r - label);
+    if (w > best.w) best = { w, c };
+  }
+  const w = Math.max(60, Math.floor(best.w)); // shortcut: below 60px it scrolls instead of shrinking further
+  b.style.gridTemplateColumns = `repeat(${best.c}, ${w}px)`;
+  $('mini').style.gridTemplateColumns = `repeat(${best.c}, 1fr)`;
+}
+addEventListener('resize', fitBoard);
 
 $('board').addEventListener('click', e => {
   const el = e.target.closest('.k'); if (!el || !S) return;
