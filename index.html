@@ -357,7 +357,7 @@ $('board').addEventListener('click', e => {
 
 $('infoBtn').onclick = () => showInfo(S.secret);
 $('infoClose').onclick = () => $('infoBox').classList.add('hidden');
-$('infoBox').onclick = e => e.target === $('infoBox') && $('infoBox').classList.add('hidden');
+$('infoBox').onclick = e => { if (e.target === $('infoBox')) $('infoBox').classList.add('hidden'); };
 addEventListener('keydown', e => e.key === 'Escape' && $('infoBox').classList.add('hidden'));
 $('lockBtn').onclick = () => { S.locked = true; send({ t:'locked' }); maybeStart(); };
 $('endBtn').onclick = () => { S.myTurn = false; send({ t:'end' }); render(); };
@@ -365,10 +365,10 @@ $('guessBtn').onclick = () => { S.guessing = true; render(); };
 $('cancelGuessBtn').onclick = () => { S.guessing = false; render(); };
 $('hostBtn').onclick = host;
 $('joinBtn').onclick = join;
-$('codeIn').onkeydown = e => e.key === 'Enter' && join();
+$('codeIn').onkeydown = e => { if (e.key === 'Enter') join(); }; // must not return false: that blocks typing
 $('againBtn').onclick = () => { if (isHost) deal(); else flash('Waiting for the host to start a new round…'); };
 $('menuBtn').onclick = () => location.reload();
-$('backBtn').onclick = () => (!conn || S?.phase === 'over' || confirm('Leave this game and go back to the main menu?')) && location.reload();
+$('backBtn').onclick = () => { if (!conn || S?.phase === 'over' || confirm('Leave this game and go back to the main menu?')) location.reload(); };
 
 function showGame() { $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); $('codeOut').textContent = code; }
 function status(t) { $('status').textContent = t; }
